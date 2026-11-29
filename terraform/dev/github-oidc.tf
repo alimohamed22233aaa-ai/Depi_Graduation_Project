@@ -19,7 +19,7 @@ resource "aws_iam_role" "github_actions" {
             "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
           }
           StringLike = {
-            "token.actions.githubusercontent.com:sub" = "repo:alimohamed22233aaa-ai/Depi_Graduation_Project:*"
+            "token.actions.githubusercontent.com:sub" = "repo:alimohamed22233aaa-ai@327097733/Depi_Graduation_Project@1424502623:*"
           }
         }
       }
