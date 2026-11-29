@@ -31,7 +31,7 @@ resource "aws_ecr_lifecycle_policy" "cleanup_policy" {
     rules = [
       {
         rulePriority = 1
-        description  = "Keep last 5 tagged images, expire untagged images older than 7 days"
+        description  = "expire untagged images older than 7 days"
         selection = {
           tagStatus   = "untagged"
           countType   = "sinceImagePushed"
@@ -44,13 +44,12 @@ resource "aws_ecr_lifecycle_policy" "cleanup_policy" {
       },
       {
         rulePriority = 2
-        description  = "Keep the latest 5 dev images"
+        description  = "Keep the latest 10 images"
 
         selection = {
-          tagStatus     = "tagged"
-          tagPrefixList = ["dev-"]
+          tagStatus     = "any"
           countType     = "imageCountMoreThan"
-          countNumber   = 5
+          countNumber   = 10
         }
 
         action = {
