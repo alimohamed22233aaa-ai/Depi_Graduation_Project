@@ -32,7 +32,8 @@ module "ecr" {
     "frontend",
     "productcatalogservice",
     "checkoutservice",
-    "shippingservice"
+    "shippingservice",
+    "loadgenerator"
   ]
 }
 
