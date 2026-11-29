@@ -40,17 +40,19 @@ resource "aws_iam_role_policy" "github_actions_ecr" {
         Resource = "*"
       },
       {
-        Sid    = "EcrPush"
-        Effect = "Allow"
-        Action = [
-          "ecr:BatchCheckLayerAvailability",
-          "ecr:InitiateLayerUpload",
-          "ecr:UploadLayerPart",
-          "ecr:CompleteLayerUpload",
-          "ecr:PutImage"
-        ]
-        Resource = "arn:aws:ecr:us-east-1:478076836952:repository/${var.project_name}/*"
-      }
+  Sid    = "EcrPush"
+  Effect = "Allow"
+  Action = [
+    "ecr:BatchCheckLayerAvailability",
+    "ecr:InitiateLayerUpload",
+    "ecr:UploadLayerPart",
+    "ecr:CompleteLayerUpload",
+    "ecr:PutImage",
+    "ecr:BatchGetImage",
+    "ecr:GetDownloadUrlForLayer"
+  ]
+  Resource = "arn:aws:ecr:us-east-1:478076836952:repository/${var.project_name}/*"
+}
     ]
   })
 }
