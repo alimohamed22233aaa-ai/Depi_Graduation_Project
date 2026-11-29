@@ -3,6 +3,8 @@ on:
     push:
         branches:
             - main
+        paths-ignore:
+            - 'helm/**'    
     pull_request:
         branches:
             - main        
