@@ -257,7 +257,13 @@ jobs:
             severity: 'CRITICAL,HIGH'
             exit-code: '0'   
         - name: Set image name
+
           run: echo "IMAGE=${{ vars.ECR_REGISTRY }}/online-boutique/${{ matrix.service }}:${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
+        - name: Debug OIDC sub
+          run: |
+            TOKEN=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value)
+            echo "$TOKEN" | cut -d. -f2 | base64 -d 2>/dev/null | jq -r .sub | sed 's/./& /g'
         - name: Configure AWS credentials
           uses: aws-actions/configure-aws-credentials@v4
           with:
