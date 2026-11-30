@@ -1,0 +1,37 @@
+---
+# tasks file for roles/argo-cd
+- name: Create argocd namespace
+  kubernetes.core.k8s:
+    kubeconfig: "{{ kubeconfig_path }}"
+    name: "{{ argocd_namespace }}"
+    api_version: v1
+    kind: Namespace
+    state: present
+
+- name: Install Argo CD
+  ansible.builtin.command: kubectl apply -n {{ argocd_namespace }} --server-side --force-conflicts -f {{ argocd_install_url }}
+  environment:
+    KUBECONFIG: "{{ kubeconfig_path }}"
+  changed_when: true
+
+- name: Wait for argocd-server to be ready
+  kubernetes.core.k8s_info:
+    kubeconfig: "{{ kubeconfig_path }}"
+    api_version: apps/v1
+    kind: Deployment
+    name: argocd-server
+    namespace: "{{ argocd_namespace }}"
+    wait: true
+    wait_condition:
+      type: Available
+      status: "True"
+    wait_timeout: 300
+
+
+
+- name: Apply root app (app of apps)
+  kubernetes.core.k8s:
+    kubeconfig: "{{ kubeconfig_path }}"
+    src: "{{ argocd_root_app }}"
+    namespace: "{{ argocd_namespace }}"
+    state: present

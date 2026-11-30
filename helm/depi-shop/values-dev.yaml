@@ -4,7 +4,7 @@ image:
   tag: "initial"
 
 redis:
-  address: master.online-boutique-redis.f5jpei.use1.cache.amazonaws.com:6379
+  address: master.online-boutique-redis.ne9drt.use1.cache.amazonaws.com:6379
 
 services:
   frontend:

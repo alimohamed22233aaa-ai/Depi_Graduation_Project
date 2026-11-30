@@ -92,3 +92,8 @@ Dockerfile.pip
 *~
 .DS_Store
 Thumbs.db
+
+# ==============================
+# Ansible files
+# ==============================
+.kubeconfig
