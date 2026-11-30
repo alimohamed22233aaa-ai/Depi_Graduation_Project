@@ -7,6 +7,7 @@ variable "aws_region" {
 variable "aws_profile" {
   type        = string
   description = "AWS Profile"
+  default = null
 }
 
 variable "project_name" {
