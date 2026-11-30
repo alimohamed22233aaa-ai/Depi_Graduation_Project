@@ -1,0 +1,3 @@
+aws_region: us-east-1
+terraform_dir: "{{ playbook_dir }}/../terraform/dev"
+kubeconfig_path: "{{ playbook_dir }}/.kubeconfig"

@@ -1,0 +1,14 @@
+---
+# tasks file for roles/kubeconfig
+- name: Get EKS cluster name from Terraform
+  ansible.builtin.command: terraform -chdir={{ terraform_dir }} output -raw eks_cluster_name
+  register: eks_cluster
+  changed_when: false
+
+- name: Write kubeconfig
+  ansible.builtin.command: |
+    aws eks update-kubeconfig
+    --region {{ aws_region }}
+    --name {{ eks_cluster.stdout }}
+    --kubeconfig {{ kubeconfig_path }}
+  changed_when: false
