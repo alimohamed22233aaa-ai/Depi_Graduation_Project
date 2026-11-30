@@ -1,0 +1,70 @@
+name: Terraform and Ansible Pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "select option"
+        required: true
+        default: plan
+        type: choice
+        options:
+          - plan
+          - apply
+          - destroy
+
+env:
+  AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+  AWS_DEFAULT_REGION: us-east-1
+  ANSIBLE_HOST_KEY_CHECKING: "False"
+
+jobs:
+  Automate_infra:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+
+      - name: Get runner public IP
+        run: echo "TF_VAR_runner_ip=[\"$(curl -s https://checkip.amazonaws.com | tr -d '[:space:]')/32\"]" >> $GITHUB_ENV
+
+      - name: Terraform init
+        working-directory: terraform/dev
+        run: terraform init
+
+      - name: Terraform validate
+        working-directory: terraform/dev
+        run: terraform validate
+
+      - name: Terraform plan
+        if: inputs.action == 'plan' || inputs.action == 'apply'
+        working-directory: terraform/dev
+        run: terraform plan
+
+      - name: Terraform apply
+        if: inputs.action == 'apply'
+        working-directory: terraform/dev
+        run: terraform apply -auto-approve
+
+      - name: Install Ansible collections and Python deps
+        if: inputs.action == 'apply'
+        run: |
+          pip install kubernetes
+          ansible-galaxy collection install kubernetes.core
+
+      - name: Run Ansible playbook
+        if: inputs.action == 'apply'
+        working-directory: ansible
+        run: ansible-playbook -i inventory.ini playbook.yml
+
+      - name: Terraform destroy
+        if: inputs.action == 'destroy'
+        working-directory: terraform/dev
+        run: terraform destroy -auto-approve
