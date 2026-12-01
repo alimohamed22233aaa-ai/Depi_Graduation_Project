@@ -320,4 +320,4 @@ jobs:
           if: steps.cpr.outputs.pull-request-number != ''
           env:
             GH_TOKEN: ${{ secrets.PAT_TOKEN }}
-          run: gh pr merge ${{ steps.cpr.outputs.pull-request-number }} --squash --auto --repo ${{ github.repository }}         
+          run: gh pr merge ${{ steps.cpr.outputs.pull-request-number }} --squash  --repo ${{ github.repository }}         
