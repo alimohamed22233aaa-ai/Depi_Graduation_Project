@@ -261,11 +261,7 @@ jobs:
         - name: Set image name
 
           run: echo "IMAGE=${{ vars.ECR_REGISTRY }}/online-boutique/${{ matrix.service }}:${GITHUB_SHA::7}" >> "$GITHUB_ENV"
-
-        - name: Debug OIDC sub
-          run: |
-            TOKEN=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value)
-            echo "$TOKEN" | cut -d. -f2 | base64 -d 2>/dev/null | jq -r .sub | sed 's/./& /g'
+          
         - name: Configure AWS credentials
           uses: aws-actions/configure-aws-credentials@v4
           with:
@@ -292,4 +288,35 @@ jobs:
             trivyignores: .trivyignore
         - name: Push image to ecr
           run: docker push "$IMAGE"
-           
+    update-manifests:                      
+      name: update image tag in Helm values
+      runs-on: ubuntu-latest
+      needs: build-scan-push
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      permissions:
+        contents: write
+        pull-requests: write
+      steps:
+        - uses: actions/checkout@v4
+
+        - name: Get short SHA
+          id: tag
+          run: echo "value=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+        - name: Update image tag
+          run: yq -i '.image.tag = "${{ steps.tag.outputs.value }}"' helm/depi-shop/values-dev.yaml
+
+        - name: Open pull request
+          id: cpr
+          uses: peter-evans/create-pull-request@v7
+          with:
+            base: main
+            branch: ci/update-image-tag
+            commit-message: " update image tag to ${{ steps.tag.outputs.value }}"
+            title: "update image tag to ${{ steps.tag.outputs.value }}"
+            
+        - name: Auto-merge the tag PR
+          if: steps.cpr.outputs.pull-request-number != ''
+          env:
+            GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          run: gh pr merge ${{ steps.cpr.outputs.pull-request-number }} --squash --auto --repo ${{ github.repository }}         
