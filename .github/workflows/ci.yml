@@ -310,6 +310,7 @@ jobs:
           id: cpr
           uses: peter-evans/create-pull-request@v7
           with:
+            token: ${{ secrets.PAT_TOKEN }}
             base: main
             branch: ci/update-image-tag
             commit-message: " update image tag to ${{ steps.tag.outputs.value }}"
@@ -318,5 +319,5 @@ jobs:
         - name: Auto-merge the tag PR
           if: steps.cpr.outputs.pull-request-number != ''
           env:
-            GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            GH_TOKEN: ${{ secrets.PAT_TOKEN }}
           run: gh pr merge ${{ steps.cpr.outputs.pull-request-number }} --squash --auto --repo ${{ github.repository }}         
