@@ -38,7 +38,7 @@ Internal calls between the original services use **gRPC** (definitions in `proto
    is not set, so checkout never fails because of it.
 3. Added `src/searchservice` and `src/ordersservice` (with unit tests).
 
-## Known limits
+## Known limits.
 - `searchservice` has its own copy of `products.json` (same file as productcatalogservice).
 - Search is available at `GET /search` (small page) and `GET /api/search?q=...`; it is not integrated into the Go frontend UI.
 - The modified `checkoutservice` Go code could not be compiled where this package was prepared; your first build will verify it.
