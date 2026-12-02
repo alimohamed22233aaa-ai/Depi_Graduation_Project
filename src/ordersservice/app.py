@@ -8,7 +8,7 @@ import os
 
 from flask import Flask, jsonify, request
 from prometheus_flask_exporter import PrometheusMetrics
-from sqlalchemy import Column, DateTime, Float, String, Text, create_engine, func, select
+from sqlalchemy import Column, DateTime, Float, String, Text, create_engine, func, select, text
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 Base = declarative_base()
@@ -38,11 +38,22 @@ class Order(Base):
         }
 
 
+def init_db(engine):
+    """Create tables safely even when several gunicorn workers start at once."""
+    if engine.dialect.name == "postgresql":
+        with engine.begin() as conn:
+            # Held until the transaction ends, so other workers wait here.
+            conn.execute(text("SELECT pg_advisory_xact_lock(123456)"))
+            Base.metadata.create_all(conn)
+    else:
+        Base.metadata.create_all(engine)
+
+
 def create_app(database_url=None):
     app = Flask(__name__)
     PrometheusMetrics(app)
     engine = create_engine(database_url or os.environ["DATABASE_URL"], pool_pre_ping=True)
-    Base.metadata.create_all(engine)
+    init_db(engine)
     Session = sessionmaker(bind=engine)
 
     @app.get("/health")
