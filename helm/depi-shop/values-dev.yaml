@@ -3,7 +3,7 @@ image:
   registry: 478076836952.dkr.ecr.us-east-1.amazonaws.com/online-boutique
   tag: "b460d10"
 redis:
-  address: master.online-boutique-redis.ne9drt.use1.cache.amazonaws.com:6379
+  address: "master.online-boutique-redis.ne9drt.use1.cache.amazonaws.com:6379,ssl=true"
 services:
   frontend:
     hpa: {min: 1, max: 3}
