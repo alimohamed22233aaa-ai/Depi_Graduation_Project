@@ -31,7 +31,7 @@ build/run commands.
 
 Internal calls between the original services use **gRPC** (definitions in `protos/`).
 
-## What was changed vs. upstream
+## What was changed vs. upstream.
 1. Removed: all DevOps files (listed above) and `shoppingassistantservice` (needs Google Cloud AI/AlloyDB; optional upstream feature).
 2. `checkoutservice/main.go`: after a successful order it POSTs the order to `ordersservice`
    (`recordOrder`). Best-effort with a 2 s timeout, and it does nothing if `ORDERS_SERVICE_ADDR`
