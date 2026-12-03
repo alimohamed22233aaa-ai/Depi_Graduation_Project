@@ -1,7 +1,7 @@
 
 image:
   registry: 478076836952.dkr.ecr.us-east-1.amazonaws.com/online-boutique
-  tag: "b7002e0"
+  tag: "ab83fd4"
 redis:
   address: "master.online-boutique-redis.ne9drt.use1.cache.amazonaws.com:6379,ssl=true"
 services:
