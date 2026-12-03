@@ -1,56 +1,52 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: alloy
+  name: loki
   namespace: argocd
 spec:
   project: default
   source:
     repoURL: https://grafana.github.io/helm-charts
-    chart: alloy
-    targetRevision: 0.9.2
+    chart: loki
+    targetRevision: 6.24.0
     helm:
       values: |
-        controller:
-          type: deployment
+        deploymentMode: SingleBinary
+
+        loki:
+          auth_enabled: false
+          commonConfig:
+            replication_factor: 1
+          storage:
+            type: filesystem
+          schemaConfig:
+            configs:
+              - from: "2024-04-01"
+                store: tsdb
+                object_store: filesystem
+                schema: v13
+                index:
+                  prefix: loki_index_
+                  period: 24h
+
+        singleBinary:
           replicas: 1
+          persistence:
+            enabled: true
+            size: 10Gi
 
-        alloy:
-          configMap:
-            content: |
-              discovery.kubernetes "pods" {
-                role = "pod"
-              }
+        backend: { replicas: 0 }
+        read: { replicas: 0 }
+        write: { replicas: 0 }
 
-              discovery.relabel "pod_logs" {
-                targets = discovery.kubernetes.pods.targets
-                rule {
-                  source_labels = ["__meta_kubernetes_namespace"]
-                  target_label  = "namespace"
-                }
-                rule {
-                  source_labels = ["__meta_kubernetes_pod_name"]
-                  target_label  = "pod"
-                }
-                rule {
-                  source_labels = ["__meta_kubernetes_pod_container_name"]
-                  target_label  = "container"
-                }
-              }
-
-              loki.source.kubernetes "pods" {
-                targets    = discovery.relabel.pod_logs.output
-                forward_to = [loki.write.default.receiver]
-              }
-
-              loki.write "default" {
-                endpoint {
-                  url = "http://loki-gateway.monitoring.svc.cluster.local/loki/api/v1/push"
-                }
-              }
+        chunksCache: { enabled: false }
+        resultsCache: { enabled: false }
+        lokiCanary: { enabled: false }
+        test: { enabled: false }
+        gateway: { enabled: true }
   destination:
     server: https://kubernetes.default.svc
-    namespace: alloy
+    namespace: monitoring
   syncPolicy:
     automated:
       prune: true
