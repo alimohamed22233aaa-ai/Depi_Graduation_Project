@@ -37,6 +37,7 @@ jobs:
               run: python -m pytest -v --cov=. --cov-report=term-missing --cov-report=xml:coverage-python.xml
             - name: upload coverage report
               uses: actions/upload-artifact@v4
+              if: always()
               with:
                 name: coverage-${{ matrix.service }}
                 path: src/${{ matrix.service }}/coverage-python.xml    
