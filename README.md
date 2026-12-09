@@ -267,7 +267,7 @@ CI authenticates to AWS with **GitHub OIDC** (no long-lived keys): the job excha
 | Gitleaks (full history) | **Gates** the image build |
 | Trivy image scan (OS, CRITICAL, unfixed ignored) | **Blocks** the push |
 | Trivy Dockerfile config scan (HIGH, CRITICAL) | Informational |
-| SonarCloud | Reports only; quality gate not enforced yet |
+| SonarCloud | 
 | ECR | Immutable tags, scan on push, AES256, lifecycle policy |
 | `.trivyignore` | 2 CVEs explicitly accepted |
 
@@ -308,13 +308,10 @@ RDS is configured with `deletion_protection = false` and `skip_final_snapshot = 
 ## Known limitations
 
 Honest list of what is still open:
-
-- SonarCloud quality gate is not enforced.
 - `infra.yml` still uses stored AWS access keys (`ci.yml` already uses OIDC).
 - Rollback is a `git revert` of the tag-bump commit; there is no automated failed-release detection.
 - Loki stores data on `emptyDir`, so logs are lost on restart.
 - No custom Grafana dashboards or alert rules yet.
-- Nginx ingress and auto-rollback appear on the roadmap diagram but are not implemented (we use the AWS ALB).
 - Dev sizing: single-node Redis and single-instance RDS.
 
 ## Team
@@ -330,6 +327,5 @@ Honest list of what is still open:
 
 ## License and credits
 
-Built on [Google Online Boutique](https://github.com/GoogleCloudPlatform/microservices-demo), licensed under Apache 2.0. `searchservice`, `ordersservice` and all DevOps code (Terraform, Ansible, Helm, Argo CD, CI/CD) are ours.
+Built on [Google Online Boutique](https://github.com/GoogleCloudPlatform/microservices-demo), licensed under Apache 2.0. `searchservice`, `ordersservice`.
 
-Repository: <https://github.com/alimohamed22233aaa-ai/Depi_Graduation_Project>
